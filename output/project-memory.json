@@ -1,0 +1,216 @@
+{
+  "schema": "ontology-creator/project-memory@1",
+  "created": "2026-06-12T19:53:21",
+  "ontology_version": "v0",
+  "orsd_ref": "output/ORSD.md",
+  "cq_set": [
+    {
+      "id": "CQ1",
+      "theme": "A",
+      "theme_name": "Faceted discovery",
+      "question": "Which papers are tagged with a given sport?"
+    },
+    {
+      "id": "CQ2",
+      "theme": "A",
+      "theme_name": "Faceted discovery",
+      "question": "Which papers concern a given body region?"
+    },
+    {
+      "id": "CQ3",
+      "theme": "A",
+      "theme_name": "Faceted discovery",
+      "question": "Which papers address a given topic?"
+    },
+    {
+      "id": "CQ4",
+      "theme": "A",
+      "theme_name": "Faceted discovery",
+      "question": "Which papers carry a given research dimension?"
+    },
+    {
+      "id": "CQ5",
+      "theme": "A",
+      "theme_name": "Faceted discovery",
+      "question": "Which papers are tagged with a given movement practice or its category?"
+    },
+    {
+      "id": "CQ6",
+      "theme": "A",
+      "theme_name": "Faceted discovery",
+      "question": "Which papers match a combined sport+region+topic filter, published since a given year?"
+    },
+    {
+      "id": "CQ7",
+      "theme": "B",
+      "theme_name": "Anatomy & activity-region",
+      "question": "Which muscles does a given body region comprise?"
+    },
+    {
+      "id": "CQ8",
+      "theme": "B",
+      "theme_name": "Anatomy & activity-region",
+      "question": "Which body regions does a given activity primarily load?"
+    },
+    {
+      "id": "CQ9",
+      "theme": "B",
+      "theme_name": "Anatomy & activity-region",
+      "question": "Which body regions are injury-prone for a given sport?"
+    },
+    {
+      "id": "CQ10",
+      "theme": "B",
+      "theme_name": "Anatomy & activity-region",
+      "question": "Which activities primarily load a given body region?"
+    },
+    {
+      "id": "CQ11",
+      "theme": "B",
+      "theme_name": "Anatomy & activity-region",
+      "question": "Which research topics are associated with papers about a given body region?"
+    },
+    {
+      "id": "CQ12",
+      "theme": "C",
+      "theme_name": "Evidence & study descriptors",
+      "question": "What is the evidence level, study type, and population of a given paper?"
+    },
+    {
+      "id": "CQ13",
+      "theme": "C",
+      "theme_name": "Evidence & study descriptors",
+      "question": "Which papers about a given topic have high evidence level (1 or 2)?"
+    },
+    {
+      "id": "CQ14",
+      "theme": "D",
+      "theme_name": "Provenance & trust",
+      "question": "For a given paper, which agent asserted its tags and with what per-field confidence?"
+    },
+    {
+      "id": "CQ15",
+      "theme": "D",
+      "theme_name": "Provenance & trust",
+      "question": "What is the verification status of a given paper's enrichment?"
+    },
+    {
+      "id": "CQ16",
+      "theme": "D",
+      "theme_name": "Provenance & trust",
+      "question": "Which papers' enrichments are in a given status?"
+    },
+    {
+      "id": "CQ17",
+      "theme": "D",
+      "theme_name": "Provenance & trust",
+      "question": "For a given paper, which asserted tags fall below a confidence threshold?"
+    },
+    {
+      "id": "CQ18",
+      "theme": "E",
+      "theme_name": "Personalization",
+      "question": "Which papers match a given user's primary sport and interest topics?"
+    },
+    {
+      "id": "CQ19",
+      "theme": "E",
+      "theme_name": "Personalization",
+      "question": "Which papers has a given user saved, and into which named list?"
+    },
+    {
+      "id": "CQ20",
+      "theme": "F",
+      "theme_name": "Taxonomy structure",
+      "question": "Which topic category does a given topic belong to?"
+    },
+    {
+      "id": "CQ21",
+      "theme": "F",
+      "theme_name": "Taxonomy structure",
+      "question": "Which subcategories does a given sport have?"
+    },
+    {
+      "id": "CQ22",
+      "theme": "F",
+      "theme_name": "Taxonomy structure",
+      "question": "Which specific practices belong to a given movement-practice category?"
+    }
+  ],
+  "neon_scenarios": [],
+  "owl_profile": null,
+  "provenance_level": null,
+  "reuse_decision": {
+    "ontologies": [],
+    "libraries": [],
+    "mcp_servers": []
+  },
+  "scope_rulings": [
+    {
+      "id": "H1-1",
+      "ruling": "inline_skating dropped from sports; sports = running, cycling, rowing, skiing, hyrox, triathlon",
+      "gate": "H1"
+    },
+    {
+      "id": "H1-2",
+      "ruling": "pipeline feed-policy rules (hard-reject / priority-boost) OUT of ontology scope",
+      "gate": "H1"
+    },
+    {
+      "id": "H1-3",
+      "ruling": "MovementPractice IN scope (CQ5,CQ22); loads relation generalised to Activity = Sport ∪ MovementPractice",
+      "gate": "H1"
+    }
+  ],
+  "glossary": [
+    "Paper",
+    "Enrichment",
+    "Sport",
+    "SportSubcategory",
+    "MovementPractice",
+    "Activity",
+    "BodyRegion",
+    "Muscle",
+    "Topic",
+    "TopicCategory",
+    "ResearchDimension",
+    "EvidenceLevel",
+    "StudyType",
+    "Population",
+    "EnrichmentStatus",
+    "Source",
+    "User",
+    "Agent"
+  ],
+  "domain_terms": [
+    "motus",
+    "paper",
+    "enrichment",
+    "sport",
+    "running",
+    "cycling",
+    "rowing",
+    "skiing",
+    "hyrox",
+    "triathlon",
+    "movement practice",
+    "martial_arts",
+    "mind_body",
+    "yoga_pilates",
+    "body region",
+    "muscle",
+    "topic",
+    "research dimension",
+    "evidence level",
+    "study type",
+    "population",
+    "enrichment status",
+    "vo2max",
+    "anatomy",
+    "endurance",
+    "tagger",
+    "doi",
+    "pubmed"
+  ],
+  "cq_frozen": true
+}
