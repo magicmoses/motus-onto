@@ -1,3 +1,8 @@
 {"ts": "2026-06-12T19:53:21", "type": "init", "note": "project memory initialised"}
 {"ts": "2026-06-12T19:53:21", "type": "ingest", "phase": "input", "note": "Ingested 4 files: description, db_schema, glossary, description (domain-notes)", "data": {"files": [{"file": "01-motus-description.md", "type": "description"}, {"file": "02-motus-schema.sql", "type": "db_schema"}, {"file": "03-glossary-and-taxonomies.md", "type": "glossary"}, {"file": "04-domain-notes.md", "type": "description"}]}}
 {"ts": "2026-06-12T20:08:37", "type": "gate", "gate": "H1", "outcome": "approved", "note": "22 CQs in 6 themes frozen; inline_skating dropped, pipeline policy out, MovementPractice in (Activity generalisation)"}
+{"ts": "2026-06-12T20:13:39", "type": "set", "key": "owl_profile"}
+{"ts": "2026-06-12T20:13:39", "type": "set", "key": "owl_profile_rationale"}
+{"ts": "2026-06-12T20:14:34", "type": "set", "key": "provenance_level"}
+{"ts": "2026-06-12T20:14:34", "type": "set", "key": "provenance_rationale"}
+{"ts": "2026-06-14T18:29:48", "type": "gate", "gate": "H2", "outcome": "approved", "note": "NeOn S1/S2/S3/S4/S7; OWL=EL; provenance=L2; reuse dcterms/skos/prov as-is, Uberon adapt, build-new domain core+evidence enums; no new build libs, Neo4j MCP Stage-2 only; keep minimal Paper identification set"}

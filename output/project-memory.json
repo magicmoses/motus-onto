@@ -137,13 +137,109 @@
       "question": "Which specific practices belong to a given movement-practice category?"
     }
   ],
-  "neon_scenarios": [],
-  "owl_profile": null,
-  "provenance_level": null,
+  "neon_scenarios": [
+    {
+      "id": "S1",
+      "name": "Build from scratch",
+      "status": "firm"
+    },
+    {
+      "id": "S2",
+      "name": "Re-engineer non-ontological resources (DB schema + taxonomies)",
+      "status": "firm"
+    },
+    {
+      "id": "S3",
+      "name": "Reuse ontologies as-is (Dublin Core, SKOS, provenance vocab)",
+      "status": "pending /find-reuse"
+    },
+    {
+      "id": "S4",
+      "name": "Reuse + adapt (anatomy subset FMA/Uberon)",
+      "status": "candidate, pending /find-reuse"
+    },
+    {
+      "id": "S7",
+      "name": "Reuse design patterns (L2 annotation/provenance ODP, SKOS)",
+      "status": "firm"
+    }
+  ],
+  "owl_profile": "EL",
+  "provenance_level": "L2",
   "reuse_decision": {
-    "ontologies": [],
-    "libraries": [],
-    "mcp_servers": []
+    "ontologies": [
+      {
+        "cluster": "paper metadata",
+        "mode": "reuse as-is",
+        "prefix": "dcterms",
+        "iri": "http://purl.org/dc/terms/",
+        "neon": "S3"
+      },
+      {
+        "cluster": "taxonomic backbone",
+        "mode": "reuse as-is",
+        "prefix": "skos",
+        "iri": "http://www.w3.org/2004/02/skos/core#",
+        "neon": "S3"
+      },
+      {
+        "cluster": "provenance agent",
+        "mode": "reuse as-is (subset)",
+        "prefix": "prov",
+        "iri": "http://www.w3.org/ns/prov#",
+        "neon": "S3/S7"
+      },
+      {
+        "cluster": "muscle layer",
+        "mode": "reuse + adapt (subset)",
+        "prefix": "obo/UBERON",
+        "iri": "http://purl.obolibrary.org/obo/UBERON_",
+        "neon": "S4",
+        "note": "gastrocnemius=UBERON_0001388 confirmed via OLS"
+      },
+      {
+        "cluster": "BodyRegion (functional groups)",
+        "mode": "build new, aligned to Uberon",
+        "prefix": "mts",
+        "neon": "S1"
+      },
+      {
+        "cluster": "EvidenceLevel/StudyType/Population",
+        "mode": "build new (closed enums)",
+        "prefix": "mts",
+        "neon": "S1",
+        "note": "ECO wrong-axis; SEPIO/OBI Stage-2"
+      },
+      {
+        "cluster": "Sport/MovementPractice/Activity/Topic/ResearchDimension",
+        "mode": "build new",
+        "prefix": "mts",
+        "neon": "S1"
+      },
+      {
+        "cluster": "Enrichment/confidence/status/User/Save",
+        "mode": "build new",
+        "prefix": "mts",
+        "neon": "S1"
+      }
+    ],
+    "libraries": [
+      {
+        "decision": "no new build-path libraries",
+        "why": "baseline §8 covers it; rdflib 7.6 native RDF-star for L2; owlready2+owlrl+Java21 for EL; pySHACL/pyLODE present"
+      }
+    ],
+    "mcp_servers": [
+      {
+        "server": "none on build path",
+        "why": "credential-free in-memory build; OLS registry lookups via plain HTTP"
+      },
+      {
+        "server": "mcp-neo4j-cypher / neo4j/mcp",
+        "mode": "reuse ready-made",
+        "scope": "Stage-2 /migrate-neo4j only (credentialed, off build path)"
+      }
+    ]
   },
   "scope_rulings": [
     {
@@ -212,5 +308,7 @@
     "doi",
     "pubmed"
   ],
-  "cq_frozen": true
+  "cq_frozen": true,
+  "owl_profile_rationale": "CQs are taxonomic (subsumption) + simple existential relations + data-value FILTERs; no CQ needs DL/QL/RL expressivity. ELK(Java) available here; owlrl fallback if not.",
+  "provenance_rationale": "LLM-asserted tags with per-field confidence + verification lifecycle; Theme-D CQs (CQ14-17) need statement-level provenance. PROV-O subset for property names; RDF-star or Enrichment annotation class, finalised in modeling. No L3 audit requirement."
 }
