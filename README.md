@@ -91,36 +91,21 @@ pip install neo4j
 python tools/migrate_neo4j.py --wipe
 ```
 
-Example queries in Neo4j Browser:
-
-```cypher
-// Sport × body-region load map
-MATCH (s:Sport)-[r:PRIMARILY_LOADS|INJURY_PRONE_REGION]->(region:BodyRegion)
-RETURN s, r, region
-
-// Full L2 provenance for a paper
-MATCH (p:Paper)-[r1:HAS_ENRICHMENT]->(e)-[r2:ENRICHMENT_STATUS]->(st)
-MATCH (ta:TagAssertion)-[r3:FROM_ENRICHMENT]->(e)-[r4:ATTRIBUTED_TO]->(agent)
-MATCH (ta)-[r5:ASSERTED_CONCEPT]->(concept)
-RETURN p, r1, e, r2, st, r3, ta, r4, agent, r5, concept
-```
-
 ---
 
 ## What the experiment showed
 
 The framework followed NeOn methodology faithfully — CQs before classes, reuse before build,
 scope checked continuously. It caught its own limitations honestly (owlrl fallback when ELK wasn't
-wired, partial Uberon alignment). The human gates were where domain judgment actually happened: the
-sports enum conflict, whether pipeline-policy rules belong in scope, the provenance pattern choice.
+wired, partial Uberon alignment). The human gates were where domain judgment actually happened.
 
-**Conclusion:** Claude Code accelerates the scaffolding and enforces methodology; it doesn't replace
-domain judgment. Useful for a first draft. The four gate decisions are where the real design work sits.
+**Conclusion:** Useful for a first draft. The four gate decisions are where the real design work sits.
 
 ---
 
 ## Limitations
 
-See `LIMITATIONS.md`. Short version: the evaluation is internal-only (CQs test themselves), the
+See `LIMITATIONS.md`. 
+Short version: the evaluation is internal-only (CQs test themselves), the
 example ABox is illustrative (3 demo papers, not real data), and 13 of ~20 Uberon muscle alignments
 are pending.
