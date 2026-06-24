@@ -1,0 +1,91 @@
+@prefix mts:     <https://example.org/motus/onto#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+
+# ──────────────────────────────────────────────────────────────────────────
+#  ILLUSTRATIVE EXAMPLE DATA (a tiny ABox) — NOT the Motus dataset.
+#  Purpose: make the 22 CQ queries return rows and demonstrate the L2
+#  n-ary TagAssertion provenance pattern. Instance-loading proper is Stage-2.
+#  Load alongside ontology.ttl for /eval and /validate.
+# ──────────────────────────────────────────────────────────────────────────
+
+### Paper 1 — running / VO2max, high evidence, auto-committed
+mts:paper_run_vo2max a mts:Paper ;
+    dcterms:title "Maximal oxygen uptake adaptations in elite female distance runners" ;
+    rdfs:label "Maximal oxygen uptake adaptations in elite female distance runners" ;
+    mts:doi "10.1234/motus.demo.001" ;
+    dcterms:date "2021-03-01"^^xsd:date ;
+    mts:taggedWithSport mts:Running ;
+    mts:taggedWithRegion mts:Calves, mts:Quads ;
+    mts:taggedWithTopic mts:VO2max, mts:Intervals ;
+    mts:taggedWithDimension mts:FemaleAthlete ;
+    mts:hasEvidenceLevel mts:EvidenceLevel1 ;
+    mts:hasStudyType mts:RCT ;
+    mts:hasPopulation mts:Elite ;
+    mts:hasEnrichment mts:enr_run_vo2max .
+
+mts:enr_run_vo2max a mts:Enrichment ;
+    mts:enrichmentStatus mts:AutoCommitted ;
+    prov:wasAttributedTo mts:Tagger .
+
+mts:ta_rv_1 a mts:TagAssertion ; mts:fromEnrichment mts:enr_run_vo2max ; mts:assertedConcept mts:Running ; mts:confidence 0.96 .
+mts:ta_rv_2 a mts:TagAssertion ; mts:fromEnrichment mts:enr_run_vo2max ; mts:assertedConcept mts:VO2max ; mts:confidence 0.93 .
+mts:ta_rv_3 a mts:TagAssertion ; mts:fromEnrichment mts:enr_run_vo2max ; mts:assertedConcept mts:Calves ; mts:confidence 0.88 .
+
+### Paper 2 — cycling / overtraining, moderate evidence, NEEDS REVIEW (a low-confidence tag)
+mts:paper_cyc_overtrain a mts:Paper ;
+    dcterms:title "Overtraining markers in masters road cyclists" ;
+    rdfs:label "Overtraining markers in masters road cyclists" ;
+    mts:doi "10.1234/motus.demo.002" ;
+    dcterms:date "2019-09-15"^^xsd:date ;
+    mts:taggedWithSport mts:Cycling ;
+    mts:taggedWithRegion mts:LowerBack ;
+    mts:taggedWithTopic mts:Overtraining ;
+    mts:taggedWithDimension mts:MastersLongevity ;
+    mts:hasEvidenceLevel mts:EvidenceLevel2 ;
+    mts:hasStudyType mts:Cohort ;
+    mts:hasPopulation mts:Trained ;
+    mts:hasEnrichment mts:enr_cyc_overtrain .
+
+mts:enr_cyc_overtrain a mts:Enrichment ;
+    mts:enrichmentStatus mts:NeedsReview ;
+    prov:wasAttributedTo mts:Tagger .
+
+mts:ta_co_1 a mts:TagAssertion ; mts:fromEnrichment mts:enr_cyc_overtrain ; mts:assertedConcept mts:Cycling ; mts:confidence 0.91 .
+mts:ta_co_2 a mts:TagAssertion ; mts:fromEnrichment mts:enr_cyc_overtrain ; mts:assertedConcept mts:LowerBack ; mts:confidence 0.55 .  # below 0.60 → CQ17
+mts:ta_co_3 a mts:TagAssertion ; mts:fromEnrichment mts:enr_cyc_overtrain ; mts:assertedConcept mts:Overtraining ; mts:confidence 0.72 .
+
+### Paper 3 — BJJ (movement practice) / strength, limited evidence, flagged
+mts:paper_bjj_core a mts:Paper ;
+    dcterms:title "Core strength demands of Brazilian jiu-jitsu practitioners" ;
+    rdfs:label "Core strength demands of Brazilian jiu-jitsu practitioners" ;
+    mts:doi "10.1234/motus.demo.003" ;
+    dcterms:date "2022-06-20"^^xsd:date ;
+    mts:taggedWithPractice mts:BJJ ;
+    mts:taggedWithRegion mts:Core ;
+    mts:taggedWithTopic mts:Strength ;
+    mts:hasEvidenceLevel mts:EvidenceLevel3 ;
+    mts:hasStudyType mts:CaseStudy ;
+    mts:hasPopulation mts:Recreational ;
+    mts:hasEnrichment mts:enr_bjj_core .
+
+mts:enr_bjj_core a mts:Enrichment ;
+    mts:enrichmentStatus mts:Flagged ;
+    prov:wasAttributedTo mts:Tagger .
+
+mts:ta_bc_1 a mts:TagAssertion ; mts:fromEnrichment mts:enr_bjj_core ; mts:assertedConcept mts:BJJ ; mts:confidence 0.81 .
+mts:ta_bc_2 a mts:TagAssertion ; mts:fromEnrichment mts:enr_bjj_core ; mts:assertedConcept mts:Core ; mts:confidence 0.84 .
+
+### A user + a saved paper
+mts:user_alex a mts:User ;
+    rdfs:label "Alex (demo user)" ;
+    mts:primarySport mts:Running ;
+    mts:interestedInTopic mts:VO2max, mts:Intervals ;
+    mts:saved mts:save_alex_1 .
+
+mts:save_alex_1 a mts:Save ;
+    mts:savedPaper mts:paper_run_vo2max ;
+    mts:listName "VO2max reading list" .

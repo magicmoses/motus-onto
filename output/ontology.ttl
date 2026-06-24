@@ -1,0 +1,469 @@
+@prefix mts:     <https://example.org/motus/onto#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix obo:     <http://purl.obolibrary.org/obo/> .
+
+#################################################################
+#  Ontology header
+#################################################################
+
+<https://example.org/motus/onto> a owl:Ontology ;
+    owl:versionInfo "0.1.0" ;
+    dcterms:created "2026-06-14"^^xsd:date ;
+    dcterms:title "Motus — endurance sports-science research-discovery ontology" ;
+    rdfs:comment "A conceptual model for evidence discovery and provenance-aware querying over a corpus of scientific papers about endurance sport. OWL 2 EL. Statement-level (L2) provenance via the n-ary qualified TagAssertion pattern. Bounded by the 22 frozen competency questions (output/ORSD.md). DRAFT — pending gate H3." ;
+    rdfs:seeAlso <https://example.org/motus/onto/ORSD> .
+
+# Reused vocabularies are referenced by IRI (not imported wholesale) to keep the build
+# credential-free and offline-validatable. Terms used are given light local typing below.
+# SKOS  http://www.w3.org/2004/02/skos/core#   (taxonomic backbone — reuse as-is)
+# DC    http://purl.org/dc/terms/              (paper metadata — reuse as-is)
+# PROV  http://www.w3.org/ns/prov#             (asserting agent — reuse subset)
+# UBERON http://purl.obolibrary.org/obo/        (muscle layer — reuse + adapt, verified subset)
+
+skos:Concept a owl:Class .
+skos:broader a owl:ObjectProperty ;
+    rdfs:comment "Reused SKOS: subject concept is narrower than the object concept." .
+skos:prefLabel a owl:AnnotationProperty .
+skos:inScheme a owl:ObjectProperty .
+prov:Agent a owl:Class .
+prov:SoftwareAgent a owl:Class ; rdfs:subClassOf prov:Agent .
+prov:wasAttributedTo a owl:ObjectProperty ;
+    rdfs:comment "Reused PROV-O: attribution of an entity to an agent." .
+dcterms:date a owl:DatatypeProperty .
+dcterms:title a owl:AnnotationProperty .
+
+#################################################################
+#  Core classes
+#################################################################
+
+mts:Paper a owl:Class ;
+    rdfs:label "Paper" ;
+    rdfs:comment "A scientific publication referenced by Motus (DOI/title/date + its enrichment); full text is never stored. Central entity of discovery (CQ1–CQ19)." .
+
+mts:Activity a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Activity" ;
+    rdfs:comment "A physical activity that loads body regions — the union notion over Sport and MovementPractice; common domain of the loads relations (CQ8, CQ10)." .
+
+mts:Sport a owl:Class ;
+    rdfs:subClassOf mts:Activity ;
+    owl:disjointWith mts:MovementPractice ;
+    rdfs:label "Sport" ;
+    rdfs:comment "An endurance sport (CQ1, CQ8, CQ9, CQ18, CQ21)." .
+
+mts:SportSubcategory a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Sport subcategory" ;
+    rdfs:comment "A subdivision of a sport, e.g. marathon under running (CQ21)." .
+
+mts:MovementPractice a owl:Class ;
+    rdfs:subClassOf mts:Activity ;
+    rdfs:label "Movement practice" ;
+    rdfs:comment "A movement practice distinct from sport (martial arts, mind-body, yoga/pilates), with categories and specific practices (CQ5, CQ22). Like sports, it loads body regions." .
+
+mts:BodyRegion a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Body region" ;
+    rdfs:comment "One of the 17 Motus functional body regions (GLTF mesh names). Comprises muscles; loaded by activities (CQ2, CQ6–CQ11)." .
+
+mts:Muscle a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Muscle" ;
+    rdfs:comment "An anatomical muscle a body region comprises (CQ7). Aligned to Uberon where verified via skos:exactMatch." .
+
+mts:Topic a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Topic" ;
+    rdfs:comment "A research topic a paper addresses, organised under a topic category (CQ3, CQ6, CQ10, CQ11, CQ13, CQ18, CQ20)." .
+
+mts:TopicCategory a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Topic category" ;
+    rdfs:comment "A broad grouping of topics, e.g. Physiology (CQ20)." .
+
+mts:ResearchDimension a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Research dimension" ;
+    rdfs:comment "A cross-cutting research lens (female-athlete, masters, wearables, …) separate from topics (CQ4)." .
+
+mts:EvidenceLevel a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Evidence level" ;
+    rdfs:comment "Strength-of-evidence grade 1 (HIGH) … 4 (mechanistic) (CQ12, CQ13)." .
+
+mts:StudyType a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Study type" ;
+    rdfs:comment "Study design type, e.g. RCT, cohort, review (CQ12)." .
+
+mts:Population a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Population" ;
+    rdfs:comment "Study population class, e.g. trained, elite (CQ12)." .
+
+mts:Enrichment a owl:Class ;
+    rdfs:label "Enrichment" ;
+    rdfs:comment "An LLM-produced annotation of a paper, carrying a verification status and attributed to an asserting agent; its per-tag confidences are carried by TagAssertions (CQ14–CQ17)." .
+
+mts:TagAssertion a owl:Class ;
+    rdfs:label "Tag assertion" ;
+    rdfs:comment "An n-ary qualified assertion (Ontology Design Pattern): the claim that an enrichment asserts one concept (a tag) with a given confidence (CQ14, CQ17). Carries the L2 statement-level provenance." .
+
+mts:EnrichmentStatus a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Enrichment status" ;
+    rdfs:comment "Verification lifecycle state of an enrichment: auto_committed / needs_review / rejected / flagged / failed / pending / processing (CQ15, CQ16)." .
+
+mts:User a owl:Class ;
+    rdfs:label "User" ;
+    rdfs:comment "A platform user with a primary sport and topic interests, who saves papers (CQ18, CQ19)." .
+
+mts:Save a owl:Class ;
+    rdfs:label "Save" ;
+    rdfs:comment "A user's saving of a paper into a named list (CQ19)." .
+
+#################################################################
+#  Object properties
+#################################################################
+
+mts:hasTag a owl:ObjectProperty ;
+    rdfs:domain mts:Paper ;
+    rdfs:range skos:Concept ;
+    rdfs:label "has tag" ;
+    rdfs:comment "Super-property of the committed facet tags of a paper (CQ14)." .
+
+mts:taggedWithSport a owl:ObjectProperty ;
+    rdfs:subPropertyOf mts:hasTag ;
+    rdfs:domain mts:Paper ; rdfs:range mts:Sport ;
+    rdfs:label "tagged with sport" ;
+    rdfs:comment "Relates a paper to a sport it concerns (CQ1, CQ6, CQ18)." .
+
+mts:taggedWithRegion a owl:ObjectProperty ;
+    rdfs:subPropertyOf mts:hasTag ;
+    rdfs:domain mts:Paper ; rdfs:range mts:BodyRegion ;
+    rdfs:label "tagged with region" ;
+    rdfs:comment "Relates a paper to a body region it concerns (CQ2, CQ6, CQ11)." .
+
+mts:taggedWithTopic a owl:ObjectProperty ;
+    rdfs:subPropertyOf mts:hasTag ;
+    rdfs:domain mts:Paper ; rdfs:range mts:Topic ;
+    rdfs:label "tagged with topic" ;
+    rdfs:comment "Relates a paper to a research topic (CQ3, CQ6, CQ10, CQ11, CQ13, CQ18)." .
+
+mts:taggedWithDimension a owl:ObjectProperty ;
+    rdfs:subPropertyOf mts:hasTag ;
+    rdfs:domain mts:Paper ; rdfs:range mts:ResearchDimension ;
+    rdfs:label "tagged with dimension" ;
+    rdfs:comment "Relates a paper to a cross-cutting research dimension (CQ4)." .
+
+mts:taggedWithPractice a owl:ObjectProperty ;
+    rdfs:subPropertyOf mts:hasTag ;
+    rdfs:domain mts:Paper ; rdfs:range mts:MovementPractice ;
+    rdfs:label "tagged with practice" ;
+    rdfs:comment "Relates a paper to a movement practice (CQ5)." .
+
+mts:comprisesMuscle a owl:ObjectProperty ;
+    rdfs:domain mts:BodyRegion ; rdfs:range mts:Muscle ;
+    rdfs:label "comprises muscle" ;
+    rdfs:comment "A body region comprises (nests) a muscle (CQ7)." .
+
+mts:primarilyLoads a owl:ObjectProperty ;
+    rdfs:domain mts:Activity ; rdfs:range mts:BodyRegion ;
+    rdfs:label "primarily loads" ;
+    rdfs:comment "An activity (sport or movement practice) primarily loads a body region (CQ8, CQ10)." .
+
+mts:injuryProneRegion a owl:ObjectProperty ;
+    rdfs:domain mts:Sport ; rdfs:range mts:BodyRegion ;
+    rdfs:label "injury-prone region" ;
+    rdfs:comment "A body region that is injury-prone for a sport — a view distinct from primary load (CQ9)." .
+
+mts:hasEvidenceLevel a owl:ObjectProperty ;
+    rdfs:domain mts:Paper ; rdfs:range mts:EvidenceLevel ;
+    rdfs:label "has evidence level" ;
+    rdfs:comment "The evidence level assigned to a paper (CQ12, CQ13)." .
+
+mts:hasStudyType a owl:ObjectProperty ;
+    rdfs:domain mts:Paper ; rdfs:range mts:StudyType ;
+    rdfs:label "has study type" ;
+    rdfs:comment "The study design type of a paper (CQ12)." .
+
+mts:hasPopulation a owl:ObjectProperty ;
+    rdfs:domain mts:Paper ; rdfs:range mts:Population ;
+    rdfs:label "has population" ;
+    rdfs:comment "The study population of a paper (CQ12)." .
+
+mts:hasEnrichment a owl:ObjectProperty ;
+    rdfs:domain mts:Paper ; rdfs:range mts:Enrichment ;
+    rdfs:label "has enrichment" ;
+    rdfs:comment "Links a paper to its LLM enrichment (CQ14–CQ17)." .
+
+mts:enrichmentStatus a owl:ObjectProperty ;
+    rdfs:domain mts:Enrichment ; rdfs:range mts:EnrichmentStatus ;
+    rdfs:label "enrichment status" ;
+    rdfs:comment "The verification status of an enrichment (CQ15, CQ16)." .
+
+mts:fromEnrichment a owl:ObjectProperty ;
+    rdfs:domain mts:TagAssertion ; rdfs:range mts:Enrichment ;
+    rdfs:label "from enrichment" ;
+    rdfs:comment "Links a tag assertion to the enrichment that made it (CQ14, CQ17)." .
+
+mts:assertedConcept a owl:ObjectProperty ;
+    rdfs:domain mts:TagAssertion ; rdfs:range skos:Concept ;
+    rdfs:label "asserted concept" ;
+    rdfs:comment "The concept (tag) a tag assertion asserts (CQ14, CQ17)." .
+
+mts:primarySport a owl:ObjectProperty ;
+    rdfs:domain mts:User ; rdfs:range mts:Sport ;
+    rdfs:label "primary sport" ;
+    rdfs:comment "A user's primary sport (CQ18)." .
+
+mts:interestedInTopic a owl:ObjectProperty ;
+    rdfs:domain mts:User ; rdfs:range mts:Topic ;
+    rdfs:label "interested in topic" ;
+    rdfs:comment "A topic a user is interested in (CQ18)." .
+
+mts:saved a owl:ObjectProperty ;
+    rdfs:domain mts:User ; rdfs:range mts:Save ;
+    rdfs:label "saved" ;
+    rdfs:comment "A user's save action (CQ19)." .
+
+mts:savedPaper a owl:ObjectProperty ;
+    rdfs:domain mts:Save ; rdfs:range mts:Paper ;
+    rdfs:label "saved paper" ;
+    rdfs:comment "The paper a save refers to (CQ19)." .
+
+#################################################################
+#  Datatype properties
+#################################################################
+
+mts:confidence a owl:DatatypeProperty ;
+    rdfs:domain mts:TagAssertion ; rdfs:range xsd:decimal ;
+    rdfs:label "confidence" ;
+    rdfs:comment "The LLM confidence (0–1) carried by a tag assertion (CQ14, CQ17)." .
+
+mts:listName a owl:DatatypeProperty ;
+    rdfs:domain mts:Save ; rdfs:range xsd:string ;
+    rdfs:label "list name" ;
+    rdfs:comment "The name of the list a paper was saved into (CQ19)." .
+
+mts:doi a owl:DatatypeProperty ;
+    rdfs:domain mts:Paper ; rdfs:range xsd:string ;
+    rdfs:label "DOI" ;
+    rdfs:comment "Paper identifier. Identification metadata kept at H2 (not directly required by a CQ)." .
+
+# Paper publication date reuses dcterms:date (CQ6). Paper title reuses dcterms:title / rdfs:label
+# (identification, kept at H2). No other Paper metadata is declared — scope-disciplined to the CQs.
+
+#################################################################
+#  Controlled vocabulary — SKOS concept schemes
+#################################################################
+
+mts:SportScheme a skos:ConceptScheme ; rdfs:label "Motus sport scheme" .
+mts:TopicScheme a skos:ConceptScheme ; rdfs:label "Motus topic scheme" .
+mts:RegionScheme a skos:ConceptScheme ; rdfs:label "Motus body-region scheme" .
+mts:PracticeScheme a skos:ConceptScheme ; rdfs:label "Motus movement-practice scheme" .
+mts:DimensionScheme a skos:ConceptScheme ; rdfs:label "Motus research-dimension scheme" .
+
+# --- Sports (endurance; inline_skating dropped at H1) ---
+mts:Running   a owl:NamedIndividual, mts:Sport ; skos:prefLabel "running" ;   skos:inScheme mts:SportScheme .
+mts:Cycling   a owl:NamedIndividual, mts:Sport ; skos:prefLabel "cycling" ;   skos:inScheme mts:SportScheme .
+mts:Rowing    a owl:NamedIndividual, mts:Sport ; skos:prefLabel "rowing" ;    skos:inScheme mts:SportScheme .
+mts:Skiing    a owl:NamedIndividual, mts:Sport ; skos:prefLabel "skiing" ;    skos:inScheme mts:SportScheme .
+mts:Hyrox     a owl:NamedIndividual, mts:Sport ; skos:prefLabel "hyrox" ;     skos:inScheme mts:SportScheme .
+mts:Triathlon a owl:NamedIndividual, mts:Sport ; skos:prefLabel "triathlon" ; skos:inScheme mts:SportScheme .
+
+# --- Sport subcategories (skos:broader -> parent sport) ---
+mts:RunSprint     a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "sprint (<800m)" ;   skos:broader mts:Running .
+mts:RunMiddle     a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "middle (800m–5K)" ; skos:broader mts:Running .
+mts:RunShort      a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "short (5K–10K)" ;   skos:broader mts:Running .
+mts:HalfMarathon  a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "half_marathon" ;    skos:broader mts:Running .
+mts:Marathon      a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "marathon" ;         skos:broader mts:Running .
+mts:UltraRun      a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "ultra" ;            skos:broader mts:Running .
+mts:CycRoad       a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "road" ;             skos:broader mts:Cycling .
+mts:CycTrack      a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "track" ;            skos:broader mts:Cycling .
+mts:CycGravel     a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "gravel" ;           skos:broader mts:Cycling .
+mts:CycUltra      a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "ultra" ;            skos:broader mts:Cycling .
+mts:SkiAlpine     a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "alpine" ;           skos:broader mts:Skiing .
+mts:SkiCrossCountry a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "cross_country" ;  skos:broader mts:Skiing .
+mts:SkiTouring    a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "ski_touring" ;      skos:broader mts:Skiing .
+mts:SkiBiathlon   a owl:NamedIndividual, mts:SportSubcategory ; skos:prefLabel "biathlon" ;         skos:broader mts:Skiing .
+
+# --- Movement practices: categories (top concepts) + specific practices (skos:broader) ---
+mts:MartialArts a owl:NamedIndividual, mts:MovementPractice ; skos:prefLabel "martial_arts" ; skos:inScheme mts:PracticeScheme .
+mts:MindBody    a owl:NamedIndividual, mts:MovementPractice ; skos:prefLabel "mind_body" ;    skos:inScheme mts:PracticeScheme .
+mts:YogaPilates a owl:NamedIndividual, mts:MovementPractice ; skos:prefLabel "yoga_pilates" ; skos:inScheme mts:PracticeScheme .
+mts:BJJ        a owl:NamedIndividual, mts:MovementPractice ; skos:prefLabel "brazilian jiu-jitsu" ; skos:broader mts:MartialArts .
+mts:Judo       a owl:NamedIndividual, mts:MovementPractice ; skos:prefLabel "judo" ;       skos:broader mts:MartialArts .
+mts:Taekwondo  a owl:NamedIndividual, mts:MovementPractice ; skos:prefLabel "taekwondo" ;  skos:broader mts:MartialArts .
+mts:Karate     a owl:NamedIndividual, mts:MovementPractice ; skos:prefLabel "karate" ;     skos:broader mts:MartialArts .
+mts:Capoeira   a owl:NamedIndividual, mts:MovementPractice ; skos:prefLabel "capoeira" ;   skos:broader mts:MartialArts .
+mts:TaiChi     a owl:NamedIndividual, mts:MovementPractice ; skos:prefLabel "tai chi" ;    skos:broader mts:MindBody .
+mts:QiGong     a owl:NamedIndividual, mts:MovementPractice ; skos:prefLabel "qi gong" ;    skos:broader mts:MindBody .
+mts:Yoga       a owl:NamedIndividual, mts:MovementPractice ; skos:prefLabel "yoga" ;       skos:broader mts:YogaPilates .
+mts:Pilates    a owl:NamedIndividual, mts:MovementPractice ; skos:prefLabel "pilates" ;    skos:broader mts:YogaPilates .
+mts:Barre      a owl:NamedIndividual, mts:MovementPractice ; skos:prefLabel "barre" ;      skos:broader mts:YogaPilates .
+
+# --- Body regions (17) ---
+mts:Calves       a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "calves" ;        skos:inScheme mts:RegionScheme .
+mts:Quads        a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "quads" ;         skos:inScheme mts:RegionScheme .
+mts:Hamstrings   a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "hamstrings" ;    skos:inScheme mts:RegionScheme .
+mts:Glutes       a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "glutes" ;        skos:inScheme mts:RegionScheme .
+mts:Core         a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "core" ;          skos:inScheme mts:RegionScheme .
+mts:LowerBack    a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "lower_back" ;    skos:inScheme mts:RegionScheme .
+mts:HipFlexors   a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "hip_flexors" ;   skos:inScheme mts:RegionScheme .
+mts:Knees        a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "knees" ;         skos:inScheme mts:RegionScheme .
+mts:Achilles     a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "achilles" ;      skos:inScheme mts:RegionScheme .
+mts:Shoulders    a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "shoulders" ;     skos:inScheme mts:RegionScheme .
+mts:Neck         a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "neck" ;          skos:inScheme mts:RegionScheme .
+mts:GripForearms a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "grip_forearms" ; skos:inScheme mts:RegionScheme .
+mts:HipAbductors a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "hip_abductors" ; skos:inScheme mts:RegionScheme .
+mts:Ankles       a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "ankles" ;        skos:inScheme mts:RegionScheme .
+mts:ITBand       a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "it_band" ;       skos:inScheme mts:RegionScheme .
+mts:Foot         a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "foot" ;          skos:inScheme mts:RegionScheme .
+mts:Lats         a owl:NamedIndividual, mts:BodyRegion ; skos:prefLabel "lats" ;          skos:inScheme mts:RegionScheme .
+
+# --- Muscles (Uberon-aligned where verified; alignment of the rest completes in refinement) ---
+mts:Gastrocnemius     a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "gastrocnemius" ;       skos:exactMatch obo:UBERON_0001388 .
+mts:Soleus            a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "soleus" ;              skos:exactMatch obo:UBERON_0001389 .
+mts:BicepsFemoris     a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "biceps femoris" ;      skos:exactMatch obo:UBERON_0001374 .
+mts:GluteusMaximus    a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "gluteus maximus" ;     skos:exactMatch obo:UBERON_0001370 .
+mts:RectusFemoris     a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "rectus femoris" ;      skos:exactMatch obo:UBERON_0001378 .
+mts:LatissimusDorsi   a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "latissimus dorsi" ;    skos:exactMatch obo:UBERON_0001112 .
+mts:RectusAbdominis   a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "rectus abdominis" ;    skos:exactMatch obo:UBERON_0002382 .
+mts:Quadriceps        a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "quadriceps" .
+mts:Semitendinosus    a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "semitendinosus" .
+mts:GluteusMedius     a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "gluteus medius" .
+mts:GluteusMinimus    a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "gluteus minimus" .
+mts:TransverseAbdominis a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "transverse abdominis" .
+mts:Obliques          a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "obliques" .
+mts:ErectorSpinae     a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "erector spinae" .
+mts:Iliopsoas         a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "iliopsoas" .
+mts:TensorFasciaeLatae a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "tensor fasciae latae" .
+mts:RotatorCuff       a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "rotator cuff" .
+mts:Deltoids          a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "deltoids" .
+mts:Trapezius         a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "trapezius" .
+mts:ForearmFlexors    a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "forearm flexors" .
+
+# --- BodyRegion -> Muscle (comprisesMuscle) ---
+mts:Calves     mts:comprisesMuscle mts:Gastrocnemius, mts:Soleus .
+mts:Quads      mts:comprisesMuscle mts:Quadriceps, mts:RectusFemoris .
+mts:Hamstrings mts:comprisesMuscle mts:BicepsFemoris, mts:Semitendinosus .
+mts:Glutes     mts:comprisesMuscle mts:GluteusMaximus, mts:GluteusMedius, mts:GluteusMinimus .
+mts:Core       mts:comprisesMuscle mts:TransverseAbdominis, mts:Obliques, mts:RectusAbdominis .
+mts:LowerBack  mts:comprisesMuscle mts:ErectorSpinae .
+mts:HipFlexors mts:comprisesMuscle mts:Iliopsoas, mts:RectusFemoris .
+mts:HipAbductors mts:comprisesMuscle mts:GluteusMedius, mts:TensorFasciaeLatae .
+mts:Shoulders  mts:comprisesMuscle mts:RotatorCuff, mts:Deltoids .
+mts:Neck       mts:comprisesMuscle mts:Trapezius .
+mts:GripForearms mts:comprisesMuscle mts:ForearmFlexors .
+mts:Lats       mts:comprisesMuscle mts:LatissimusDorsi .
+
+# --- Topic categories + topics (skos:broader -> category) ---
+mts:Physiology  a owl:NamedIndividual, mts:TopicCategory ; skos:prefLabel "PHYSIOLOGY" ;  skos:inScheme mts:TopicScheme .
+mts:Performance a owl:NamedIndividual, mts:TopicCategory ; skos:prefLabel "PERFORMANCE" ; skos:inScheme mts:TopicScheme .
+mts:Training    a owl:NamedIndividual, mts:TopicCategory ; skos:prefLabel "TRAINING" ;    skos:inScheme mts:TopicScheme .
+mts:Recovery    a owl:NamedIndividual, mts:TopicCategory ; skos:prefLabel "RECOVERY" ;    skos:inScheme mts:TopicScheme .
+mts:Nutrition   a owl:NamedIndividual, mts:TopicCategory ; skos:prefLabel "NUTRITION" ;   skos:inScheme mts:TopicScheme .
+mts:Injury      a owl:NamedIndividual, mts:TopicCategory ; skos:prefLabel "INJURY" ;      skos:inScheme mts:TopicScheme .
+mts:Mental      a owl:NamedIndividual, mts:TopicCategory ; skos:prefLabel "MENTAL" ;      skos:inScheme mts:TopicScheme .
+
+mts:VO2max        a owl:NamedIndividual, mts:Topic ; skos:prefLabel "vo2max" ;         skos:broader mts:Physiology .
+mts:Lactate       a owl:NamedIndividual, mts:Topic ; skos:prefLabel "lactate" ;        skos:broader mts:Physiology .
+mts:HRV           a owl:NamedIndividual, mts:Topic ; skos:prefLabel "hrv" ;            skos:broader mts:Physiology .
+mts:CardiacOutput a owl:NamedIndividual, mts:Topic ; skos:prefLabel "cardiac_output" ; skos:broader mts:Physiology .
+mts:Altitude      a owl:NamedIndividual, mts:Topic ; skos:prefLabel "altitude" ;       skos:broader mts:Physiology .
+mts:Biomechanics  a owl:NamedIndividual, mts:Topic ; skos:prefLabel "biomechanics" ;   skos:broader mts:Performance .
+mts:Pacing        a owl:NamedIndividual, mts:Topic ; skos:prefLabel "pacing" ;         skos:broader mts:Performance .
+mts:HeatPerformance a owl:NamedIndividual, mts:Topic ; skos:prefLabel "heat_performance" ; skos:broader mts:Performance .
+mts:Fatigue       a owl:NamedIndividual, mts:Topic ; skos:prefLabel "fatigue" ;        skos:broader mts:Performance .
+mts:Periodization a owl:NamedIndividual, mts:Topic ; skos:prefLabel "periodization" ;  skos:broader mts:Training .
+mts:Intervals     a owl:NamedIndividual, mts:Topic ; skos:prefLabel "intervals" ;      skos:broader mts:Training .
+mts:Strength      a owl:NamedIndividual, mts:Topic ; skos:prefLabel "strength" ;       skos:broader mts:Training .
+mts:Overtraining  a owl:NamedIndividual, mts:Topic ; skos:prefLabel "overtraining" ;   skos:broader mts:Training .
+mts:Sleep         a owl:NamedIndividual, mts:Topic ; skos:prefLabel "sleep" ;          skos:broader mts:Recovery .
+mts:ActiveRecovery  a owl:NamedIndividual, mts:Topic ; skos:prefLabel "active_recovery" ;  skos:broader mts:Recovery .
+mts:PassiveRecovery a owl:NamedIndividual, mts:Topic ; skos:prefLabel "passive_recovery" ; skos:broader mts:Recovery .
+mts:HRVRecovery   a owl:NamedIndividual, mts:Topic ; skos:prefLabel "hrv_recovery" ;    skos:broader mts:Recovery .
+mts:Carbohydrates a owl:NamedIndividual, mts:Topic ; skos:prefLabel "carbohydrates" ;   skos:broader mts:Nutrition .
+mts:Protein       a owl:NamedIndividual, mts:Topic ; skos:prefLabel "protein" ;         skos:broader mts:Nutrition .
+mts:Hydration     a owl:NamedIndividual, mts:Topic ; skos:prefLabel "hydration" ;       skos:broader mts:Nutrition .
+mts:Supplements   a owl:NamedIndividual, mts:Topic ; skos:prefLabel "supplements" ;     skos:broader mts:Nutrition .
+mts:GutHealth     a owl:NamedIndividual, mts:Topic ; skos:prefLabel "gut_health" ;      skos:broader mts:Nutrition .
+mts:TendonInjury  a owl:NamedIndividual, mts:Topic ; skos:prefLabel "tendon" ;          skos:broader mts:Injury .
+mts:StressFracture a owl:NamedIndividual, mts:Topic ; skos:prefLabel "stress_fracture" ; skos:broader mts:Injury .
+mts:ITBandInjury  a owl:NamedIndividual, mts:Topic ; skos:prefLabel "it_band (injury topic)" ; skos:broader mts:Injury .
+mts:PlantarFasciaInjury a owl:NamedIndividual, mts:Topic ; skos:prefLabel "plantar_fascia" ; skos:broader mts:Injury .
+mts:KneeInjury    a owl:NamedIndividual, mts:Topic ; skos:prefLabel "knee (injury topic)" ; skos:broader mts:Injury .
+mts:HamstringInjury a owl:NamedIndividual, mts:Topic ; skos:prefLabel "hamstring (injury topic)" ; skos:broader mts:Injury .
+mts:InjuryPrevention a owl:NamedIndividual, mts:Topic ; skos:prefLabel "prevention" ;   skos:broader mts:Injury .
+mts:Psychology    a owl:NamedIndividual, mts:Topic ; skos:prefLabel "psychology" ;      skos:broader mts:Mental .
+mts:PacingStrategy a owl:NamedIndividual, mts:Topic ; skos:prefLabel "pacing_strategy" ; skos:broader mts:Mental .
+mts:PainTolerance a owl:NamedIndividual, mts:Topic ; skos:prefLabel "pain_tolerance" ;  skos:broader mts:Mental .
+
+# --- Research dimensions ---
+mts:FemaleAthlete      a owl:NamedIndividual, mts:ResearchDimension ; skos:prefLabel "female_athlete" ;      skos:inScheme mts:DimensionScheme .
+mts:MastersLongevity   a owl:NamedIndividual, mts:ResearchDimension ; skos:prefLabel "masters_longevity" ;   skos:inScheme mts:DimensionScheme .
+mts:SupplementsResearch a owl:NamedIndividual, mts:ResearchDimension ; skos:prefLabel "supplements (dimension)" ; skos:inScheme mts:DimensionScheme .
+mts:TechnologyWearables a owl:NamedIndividual, mts:ResearchDimension ; skos:prefLabel "technology_wearables" ; skos:inScheme mts:DimensionScheme .
+mts:AiMlResearch       a owl:NamedIndividual, mts:ResearchDimension ; skos:prefLabel "ai_ml_research" ;      skos:inScheme mts:DimensionScheme .
+mts:ParaSport          a owl:NamedIndividual, mts:ResearchDimension ; skos:prefLabel "para_sport" ;          skos:inScheme mts:DimensionScheme .
+
+# --- Evidence levels / study types / population ---
+mts:EvidenceLevel1 a owl:NamedIndividual, mts:EvidenceLevel ; skos:prefLabel "1 — HIGH (RCT, meta-analysis, systematic review)" .
+mts:EvidenceLevel2 a owl:NamedIndividual, mts:EvidenceLevel ; skos:prefLabel "2 — MODERATE (cohort, controlled non-random, large cross-sectional)" .
+mts:EvidenceLevel3 a owl:NamedIndividual, mts:EvidenceLevel ; skos:prefLabel "3 — LIMITED (case study/series, small N)" .
+mts:EvidenceLevel4 a owl:NamedIndividual, mts:EvidenceLevel ; skos:prefLabel "4 — MECHANISTIC/DESCRIPTIVE" .
+
+mts:RCT            a owl:NamedIndividual, mts:StudyType ; skos:prefLabel "RCT" .
+mts:Cohort         a owl:NamedIndividual, mts:StudyType ; skos:prefLabel "cohort" .
+mts:Review         a owl:NamedIndividual, mts:StudyType ; skos:prefLabel "review" .
+mts:CaseStudy      a owl:NamedIndividual, mts:StudyType ; skos:prefLabel "case_study" .
+mts:MechanisticStudy a owl:NamedIndividual, mts:StudyType ; skos:prefLabel "mechanistic" .
+mts:MetaAnalysis   a owl:NamedIndividual, mts:StudyType ; skos:prefLabel "meta_analysis" .
+mts:CrossSectional a owl:NamedIndividual, mts:StudyType ; skos:prefLabel "cross_sectional" .
+
+mts:Recreational a owl:NamedIndividual, mts:Population ; skos:prefLabel "recreational" .
+mts:Trained      a owl:NamedIndividual, mts:Population ; skos:prefLabel "trained" .
+mts:Elite        a owl:NamedIndividual, mts:Population ; skos:prefLabel "elite" .
+mts:MixedPop     a owl:NamedIndividual, mts:Population ; skos:prefLabel "mixed" .
+mts:UnknownPop   a owl:NamedIndividual, mts:Population ; skos:prefLabel "unknown" .
+
+# --- Enrichment status lifecycle ---
+mts:Pending       a owl:NamedIndividual, mts:EnrichmentStatus ; skos:prefLabel "pending" .
+mts:Processing    a owl:NamedIndividual, mts:EnrichmentStatus ; skos:prefLabel "processing" .
+mts:AutoCommitted a owl:NamedIndividual, mts:EnrichmentStatus ; skos:prefLabel "auto_committed" .
+mts:NeedsReview   a owl:NamedIndividual, mts:EnrichmentStatus ; skos:prefLabel "needs_review" .
+mts:Rejected      a owl:NamedIndividual, mts:EnrichmentStatus ; skos:prefLabel "rejected" .
+mts:Flagged       a owl:NamedIndividual, mts:EnrichmentStatus ; skos:prefLabel "flagged" .
+mts:Failed        a owl:NamedIndividual, mts:EnrichmentStatus ; skos:prefLabel "failed" .
+
+# --- Asserting agent (the Tagger LLM; PROV-O subset) ---
+mts:Tagger a owl:NamedIndividual, prov:SoftwareAgent ;
+    rdfs:label "Motus Tagger" ;
+    rdfs:comment "The deterministic LLM tagging stage that produces enrichments; the agent tags are attributed to (CQ14)." .
+
+#################################################################
+#  Activity -> BodyRegion (domain reference mappings; domain-notes §2)
+#################################################################
+
+# Primary load
+mts:Running mts:primarilyLoads mts:Calves, mts:Quads, mts:Hamstrings, mts:Glutes, mts:Core, mts:Achilles, mts:Knees, mts:Foot, mts:ITBand .
+mts:Cycling mts:primarilyLoads mts:Quads, mts:HipFlexors, mts:LowerBack, mts:Knees, mts:Neck .
+mts:Rowing  mts:primarilyLoads mts:Lats, mts:Core, mts:Quads, mts:LowerBack, mts:GripForearms, mts:Shoulders .
+mts:Skiing  mts:primarilyLoads mts:Quads, mts:Glutes, mts:Core, mts:HipAbductors, mts:LowerBack, mts:Ankles .
+mts:Hyrox   mts:primarilyLoads mts:Quads, mts:Core, mts:Shoulders, mts:GripForearms .
+mts:MartialArts mts:primarilyLoads mts:Core, mts:Shoulders, mts:HipFlexors, mts:GripForearms .
+mts:YogaPilates mts:primarilyLoads mts:Core, mts:LowerBack, mts:HipFlexors, mts:Hamstrings .
+
+# Injury-prone (alternate view, sports only)
+mts:Running mts:injuryProneRegion mts:Achilles, mts:Knees, mts:Calves, mts:ITBand .
+mts:Cycling mts:injuryProneRegion mts:Knees, mts:LowerBack, mts:HipFlexors, mts:Neck .
+mts:Rowing  mts:injuryProneRegion mts:LowerBack, mts:Knees, mts:GripForearms .
+mts:Hyrox   mts:injuryProneRegion mts:Shoulders, mts:LowerBack, mts:Knees, mts:GripForearms .
+mts:Skiing  mts:injuryProneRegion mts:Knees, mts:Ankles, mts:LowerBack .

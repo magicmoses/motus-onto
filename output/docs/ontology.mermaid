@@ -1,0 +1,53 @@
+classDiagram
+  class skos_Concept["skos:Concept"]
+  class Activity
+  class BodyRegion
+  class Enrichment
+  class EnrichmentStatus
+  class EvidenceLevel
+  class MovementPractice
+  class Muscle
+  class Paper
+  class Population
+  class ResearchDimension
+  class Save
+  class Sport
+  class SportSubcategory
+  class StudyType
+  class TagAssertion
+  class Topic
+  class TopicCategory
+  class User
+  skos_Concept <|-- Activity
+  skos_Concept <|-- SportSubcategory
+  skos_Concept <|-- BodyRegion
+  skos_Concept <|-- Muscle
+  skos_Concept <|-- Topic
+  skos_Concept <|-- TopicCategory
+  skos_Concept <|-- ResearchDimension
+  skos_Concept <|-- EvidenceLevel
+  skos_Concept <|-- StudyType
+  skos_Concept <|-- Population
+  skos_Concept <|-- EnrichmentStatus
+  Activity <|-- Sport
+  Activity <|-- MovementPractice
+  TagAssertion --> skos_Concept : assertedConcept
+  BodyRegion --> Muscle : comprisesMuscle
+  Enrichment --> EnrichmentStatus : enrichmentStatus
+  TagAssertion --> Enrichment : fromEnrichment
+  Paper --> Enrichment : hasEnrichment
+  Paper --> EvidenceLevel : hasEvidenceLevel
+  Paper --> Population : hasPopulation
+  Paper --> StudyType : hasStudyType
+  Paper --> skos_Concept : hasTag
+  Sport --> BodyRegion : injuryProneRegion
+  User --> Topic : interestedInTopic
+  Activity --> BodyRegion : primarilyLoads
+  User --> Sport : primarySport
+  User --> Save : saved
+  Save --> Paper : savedPaper
+  Paper --> ResearchDimension : taggedWithDimension
+  Paper --> MovementPractice : taggedWithPractice
+  Paper --> BodyRegion : taggedWithRegion
+  Paper --> Sport : taggedWithSport
+  Paper --> Topic : taggedWithTopic

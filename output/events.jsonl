@@ -6,3 +6,4 @@
 {"ts": "2026-06-12T20:14:34", "type": "set", "key": "provenance_level"}
 {"ts": "2026-06-12T20:14:34", "type": "set", "key": "provenance_rationale"}
 {"ts": "2026-06-14T18:29:48", "type": "gate", "gate": "H2", "outcome": "approved", "note": "NeOn S1/S2/S3/S4/S7; OWL=EL; provenance=L2; reuse dcterms/skos/prov as-is, Uberon adapt, build-new domain core+evidence enums; no new build libs, Neo4j MCP Stage-2 only; keep minimal Paper identification set"}
+{"ts": "2026-06-24T13:21:29", "type": "gate", "gate": "H3", "outcome": "approved", "note": "ontology.ttl v0.1.0: 18 classes, 23 props, SKOS vocab, L2 n-ary TagAssertion pattern, 7 Uberon-aligned muscles; parse-clean 904 triples, all 22 CQs return rows; hasTag+doi/title kept"}

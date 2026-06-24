@@ -1,7 +1,7 @@
 {
   "schema": "ontology-creator/project-memory@1",
   "created": "2026-06-12T19:53:21",
-  "ontology_version": "v0",
+  "ontology_version": "v0.1.0",
   "orsd_ref": "output/ORSD.md",
   "cq_set": [
     {
@@ -310,5 +310,13 @@
   ],
   "cq_frozen": true,
   "owl_profile_rationale": "CQs are taxonomic (subsumption) + simple existential relations + data-value FILTERs; no CQ needs DL/QL/RL expressivity. ELK(Java) available here; owlrl fallback if not.",
-  "provenance_rationale": "LLM-asserted tags with per-field confidence + verification lifecycle; Theme-D CQs (CQ14-17) need statement-level provenance. PROV-O subset for property names; RDF-star or Enrichment annotation class, finalised in modeling. No L3 audit requirement."
+  "provenance_rationale": "LLM-asserted tags with per-field confidence + verification lifecycle; Theme-D CQs (CQ14-17) need statement-level provenance. PROV-O subset for property names; RDF-star or Enrichment annotation class, finalised in modeling. No L3 audit requirement.",
+  "ontology_ref": "output/ontology.ttl",
+  "modeling_notes": {
+    "provenance_pattern": "n-ary qualified TagAssertion ODP (not RDF-star) — reasoner/SHACL/pyLODE-safe, deliberate deviation from RDF-star default",
+    "activity_superclass": "Activity = Sport ∪ MovementPractice; primarilyLoads over Activity; injuryProneRegion Sport-only (no input injury view for practices)",
+    "uberon_alignment": "7 muscles verified via skos:exactMatch; rest local, alignment completes in refinement",
+    "h3_scope_decisions": "hasTag kept (future generic tag queries); doi+title kept as minimal identification (H2)",
+    "known_gap": "comprisesMuscle empty for joint/structure regions (knees/ankles/achilles/it_band/foot)"
+  }
 }

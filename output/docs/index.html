@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Motus ontology — H3 render</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'neutral',maxTextSize:90000});</script>
+<style>body{font-family:system-ui,sans-serif;margin:2rem;max-width:1100px}h2{margin-top:2rem}
+.note{background:#f6f6f2;border-left:4px solid #cc0;padding:.6rem 1rem;font-size:.9rem}</style></head>
+<body>
+<h1>Motus — endurance sports-science ontology (DRAFT, gate H3)</h1>
+<p class="note"><b>Caveat (Limitation 2):</b> a clean diagram can still hide a semantic error — a wrong
+<i>is-a</i> vs <i>part-of</i> looks identical in boxes-and-arrows. This render <b>aids</b> your judgment;
+it does not guarantee correctness. Slow down here.</p>
+<h2>Pipeline</h2>
+<pre class="mermaid">flowchart LR
+  IN["input/ pack<br/>desc · schema · glossary · notes"] --> SC[scenarios S1-S8]
+  SC --> CQ["22 CQs / ORSD"]
+  CQ -. H1 freeze .-> DIR
+  subgraph DIR["direction (H2)"]
+    NEON[NeOn S1/2/3/4/7] --- OWL[OWL EL] --- PROV[prov L2] --- REUSE["reuse: dcterms·skos·prov·Uberon"]
+  end
+  DIR --> MODEL["model -> ontology.ttl"]
+  MODEL --> VIZ[visualize]
+  VIZ -. H3 .-> VAL
+  VAL[validate: reasoner+SHACL+pitfalls] --> EVAL["eval: CQ-coverage + scorecard"]
+  EVAL -. H4 .-> PKG[package / migrate-neo4j]
+  classDef gate fill:#ffe,stroke:#cc0;
+</pre>
+<h2>Ontology structure (classes · subclass · object properties)</h2>
+<pre class="mermaid">classDiagram
+  class skos_Concept["skos:Concept"]
+  class Activity
+  class BodyRegion
+  class Enrichment
+  class EnrichmentStatus
+  class EvidenceLevel
+  class MovementPractice
+  class Muscle
+  class Paper
+  class Population
+  class ResearchDimension
+  class Save
+  class Sport
+  class SportSubcategory
+  class StudyType
+  class TagAssertion
+  class Topic
+  class TopicCategory
+  class User
+  skos_Concept <|-- Activity
+  skos_Concept <|-- SportSubcategory
+  skos_Concept <|-- BodyRegion
+  skos_Concept <|-- Muscle
+  skos_Concept <|-- Topic
+  skos_Concept <|-- TopicCategory
+  skos_Concept <|-- ResearchDimension
+  skos_Concept <|-- EvidenceLevel
+  skos_Concept <|-- StudyType
+  skos_Concept <|-- Population
+  skos_Concept <|-- EnrichmentStatus
+  Activity <|-- Sport
+  Activity <|-- MovementPractice
+  TagAssertion --> skos_Concept : assertedConcept
+  BodyRegion --> Muscle : comprisesMuscle
+  Enrichment --> EnrichmentStatus : enrichmentStatus
+  TagAssertion --> Enrichment : fromEnrichment
+  Paper --> Enrichment : hasEnrichment
+  Paper --> EvidenceLevel : hasEvidenceLevel
+  Paper --> Population : hasPopulation
+  Paper --> StudyType : hasStudyType
+  Paper --> skos_Concept : hasTag
+  Sport --> BodyRegion : injuryProneRegion
+  User --> Topic : interestedInTopic
+  Activity --> BodyRegion : primarilyLoads
+  User --> Sport : primarySport
+  User --> Save : saved
+  Save --> Paper : savedPaper
+  Paper --> ResearchDimension : taggedWithDimension
+  Paper --> MovementPractice : taggedWithPractice
+  Paper --> BodyRegion : taggedWithRegion
+  Paper --> Sport : taggedWithSport
+  Paper --> Topic : taggedWithTopic</pre>
+</body></html>

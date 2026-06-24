@@ -1,0 +1,13 @@
+flowchart LR
+  IN["input/ pack<br/>desc · schema · glossary · notes"] --> SC[scenarios S1-S8]
+  SC --> CQ["22 CQs / ORSD"]
+  CQ -. H1 freeze .-> DIR
+  subgraph DIR["direction (H2)"]
+    NEON[NeOn S1/2/3/4/7] --- OWL[OWL EL] --- PROV[prov L2] --- REUSE["reuse: dcterms·skos·prov·Uberon"]
+  end
+  DIR --> MODEL["model -> ontology.ttl"]
+  MODEL --> VIZ[visualize]
+  VIZ -. H3 .-> VAL
+  VAL[validate: reasoner+SHACL+pitfalls] --> EVAL["eval: CQ-coverage + scorecard"]
+  EVAL -. H4 .-> PKG[package / migrate-neo4j]
+  classDef gate fill:#ffe,stroke:#cc0;

@@ -1,0 +1,131 @@
+# Motus — finalised SPARQL for the 22 frozen CQs (output/ORSD.md).
+# These are the concrete queries against output/ontology.ttl (+ examples.ttl).
+# They ARE the CQ-coverage evaluation (/eval). One query per CQ, delimited by "### CQn".
+# Prefixes are repeated per query so each block runs standalone.
+
+### CQ1 — Which papers are tagged with a given sport?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?paper WHERE { ?paper a mts:Paper ; mts:taggedWithSport mts:Running . }
+
+### CQ2 — Which papers concern a given body region?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?paper WHERE { ?paper a mts:Paper ; mts:taggedWithRegion mts:Calves . }
+
+### CQ3 — Which papers address a given topic?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?paper WHERE { ?paper a mts:Paper ; mts:taggedWithTopic mts:VO2max . }
+
+### CQ4 — Which papers carry a given research dimension?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?paper WHERE { ?paper a mts:Paper ; mts:taggedWithDimension mts:FemaleAthlete . }
+
+### CQ5 — Which papers are tagged with a given movement practice or its category?
+PREFIX mts: <https://example.org/motus/onto#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?paper WHERE {
+  ?paper a mts:Paper ; mts:taggedWithPractice ?practice .
+  ?practice skos:broader* mts:MartialArts .
+}
+
+### CQ6 — Which papers match a combined sport+region+topic filter, published since a year?
+PREFIX mts: <https://example.org/motus/onto#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?paper WHERE {
+  ?paper a mts:Paper ;
+         mts:taggedWithSport  mts:Cycling ;
+         mts:taggedWithRegion mts:LowerBack ;
+         mts:taggedWithTopic  mts:Overtraining ;
+         dcterms:date ?d .
+  FILTER (?d >= "2018-01-01"^^xsd:date)
+}
+
+### CQ7 — Which muscles does a given body region comprise?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?muscle WHERE { mts:Calves mts:comprisesMuscle ?muscle . }
+
+### CQ8 — Which body regions does a given activity primarily load?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?region WHERE { mts:Rowing mts:primarilyLoads ?region . }
+
+### CQ9 — Which body regions are injury-prone for a given sport?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?region WHERE { mts:Rowing mts:injuryProneRegion ?region . }
+
+### CQ10 — Which activities primarily load a given body region?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?activity WHERE { ?activity mts:primarilyLoads mts:Quads . }
+
+### CQ11 — Which research topics are associated with papers about a given body region?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT DISTINCT ?topic WHERE {
+  ?paper mts:taggedWithRegion mts:LowerBack ; mts:taggedWithTopic ?topic .
+}
+
+### CQ12 — What is the evidence level, study type, and population of a given paper?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?level ?studyType ?population WHERE {
+  mts:paper_run_vo2max mts:hasEvidenceLevel ?level ;
+                       mts:hasStudyType     ?studyType ;
+                       mts:hasPopulation    ?population .
+}
+
+### CQ13 — Which papers about a given topic have high evidence level (1 or 2)?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?paper WHERE {
+  ?paper mts:taggedWithTopic mts:Intervals ; mts:hasEvidenceLevel ?lvl .
+  FILTER (?lvl IN (mts:EvidenceLevel1, mts:EvidenceLevel2))
+}
+
+### CQ14 — For a given paper, which agent asserted its tags and with what per-tag confidence?
+PREFIX mts: <https://example.org/motus/onto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?tag ?agent ?confidence WHERE {
+  mts:paper_run_vo2max mts:hasEnrichment ?e .
+  ?e prov:wasAttributedTo ?agent .
+  ?ta mts:fromEnrichment ?e ; mts:assertedConcept ?tag ; mts:confidence ?confidence .
+}
+
+### CQ15 — What is the verification status of a given paper's enrichment?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?status WHERE { mts:paper_cyc_overtrain mts:hasEnrichment ?e . ?e mts:enrichmentStatus ?status . }
+
+### CQ16 — Which papers' enrichments are in a given status (e.g. needs_review)?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?paper WHERE { ?paper mts:hasEnrichment ?e . ?e mts:enrichmentStatus mts:NeedsReview . }
+
+### CQ17 — For a given paper, which asserted tags fall below a confidence threshold?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?tag ?confidence WHERE {
+  mts:paper_cyc_overtrain mts:hasEnrichment ?e .
+  ?ta mts:fromEnrichment ?e ; mts:assertedConcept ?tag ; mts:confidence ?confidence .
+  FILTER (?confidence < 0.60)
+}
+
+### CQ18 — Which papers match a given user's primary sport and interest topics?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT DISTINCT ?paper WHERE {
+  mts:user_alex mts:primarySport ?sport ; mts:interestedInTopic ?topic .
+  ?paper mts:taggedWithSport ?sport ; mts:taggedWithTopic ?topic .
+}
+
+### CQ19 — Which papers has a given user saved, and into which named list?
+PREFIX mts: <https://example.org/motus/onto#>
+SELECT ?paper ?list WHERE {
+  mts:user_alex mts:saved ?save . ?save mts:savedPaper ?paper ; mts:listName ?list .
+}
+
+### CQ20 — Which topic category does a given topic belong to?
+PREFIX mts: <https://example.org/motus/onto#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?category WHERE { mts:VO2max skos:broader ?category . }
+
+### CQ21 — Which subcategories does a given sport have?
+PREFIX mts: <https://example.org/motus/onto#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?sub WHERE { ?sub skos:broader mts:Running . }
+
+### CQ22 — Which specific practices belong to a given movement-practice category?
+PREFIX mts: <https://example.org/motus/onto#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?practice WHERE { ?practice skos:broader mts:MartialArts . }
