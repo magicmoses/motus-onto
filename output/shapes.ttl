@@ -1,0 +1,49 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix mts:     <https://example.org/motus/onto#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+
+# SHACL shapes for the Motus ontology — structural constraints derived from the CQs + L2 model.
+# Validate the example ABox (output/examples.ttl) against these. Checker ≠ builder.
+
+mts:PaperShape a sh:NodeShape ;
+    sh:targetClass mts:Paper ;
+    sh:property [ sh:path mts:doi ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:message "A paper has at most one DOI string." ] ;
+    sh:property [ sh:path mts:hasEvidenceLevel ; sh:maxCount 1 ; sh:class mts:EvidenceLevel ;
+                  sh:message "A paper has at most one evidence level, of class EvidenceLevel." ] ;
+    sh:property [ sh:path mts:hasPopulation ; sh:maxCount 1 ; sh:class mts:Population ;
+                  sh:message "A paper has at most one population." ] ;
+    sh:property [ sh:path mts:hasEnrichment ; sh:class mts:Enrichment ;
+                  sh:message "hasEnrichment must point to an Enrichment." ] .
+
+mts:EnrichmentShape a sh:NodeShape ;
+    sh:targetClass mts:Enrichment ;
+    sh:property [ sh:path mts:enrichmentStatus ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mts:EnrichmentStatus ;
+                  sh:message "An enrichment has exactly one EnrichmentStatus." ] ;
+    sh:property [ sh:path prov:wasAttributedTo ; sh:minCount 1 ; sh:class prov:Agent ;
+                  sh:message "An enrichment must be attributed to an asserting agent (L2 provenance)." ] .
+
+mts:TagAssertionShape a sh:NodeShape ;
+    sh:targetClass mts:TagAssertion ;
+    sh:property [ sh:path mts:confidence ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:datatype xsd:decimal ; sh:minInclusive 0.0 ; sh:maxInclusive 1.0 ;
+                  sh:message "A tag assertion carries exactly one confidence in [0,1]." ] ;
+    sh:property [ sh:path mts:fromEnrichment ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mts:Enrichment ;
+                  sh:message "A tag assertion comes from exactly one enrichment." ] ;
+    sh:property [ sh:path mts:assertedConcept ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "A tag assertion asserts exactly one concept." ] .
+
+mts:SaveShape a sh:NodeShape ;
+    sh:targetClass mts:Save ;
+    sh:property [ sh:path mts:savedPaper ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mts:Paper ;
+                  sh:message "A save refers to exactly one paper." ] ;
+    sh:property [ sh:path mts:listName ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:message "A save has at most one list name." ] .
+
+mts:SportSubcategoryShape a sh:NodeShape ;
+    sh:targetClass mts:SportSubcategory ;
+    sh:property [ sh:path skos:broader ; sh:minCount 1 ; sh:class mts:Sport ;
+                  sh:message "A sport subcategory must roll up (skos:broader) to a Sport." ] .
