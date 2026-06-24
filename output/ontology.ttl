@@ -13,10 +13,11 @@
 #################################################################
 
 <https://example.org/motus/onto> a owl:Ontology ;
-    owl:versionInfo "0.1.0" ;
+    owl:versionInfo "0.2.0" ;
     dcterms:created "2026-06-14"^^xsd:date ;
+    dcterms:modified "2026-06-24"^^xsd:date ;
     dcterms:title "Motus — endurance sports-science research-discovery ontology" ;
-    rdfs:comment "A conceptual model for evidence discovery and provenance-aware querying over a corpus of scientific papers about endurance sport. OWL 2 EL. Statement-level (L2) provenance via the n-ary qualified TagAssertion pattern. Bounded by the 22 frozen competency questions (output/ORSD.md). DRAFT — pending gate H3." ;
+    rdfs:comment "A conceptual model for evidence discovery and provenance-aware querying over a corpus of scientific papers about endurance sport. OWL 2 EL. Statement-level (L2) provenance via the n-ary qualified TagAssertion pattern. Bounded by the 22 frozen competency questions (output/ORSD.md). v0.2.0: comprisesMuscle range broadened to AnatomicalStructure; joint/connective-tissue regions populated." ;
     rdfs:seeAlso <https://example.org/motus/onto/ORSD> .
 
 # Reused vocabularies are referenced by IRI (not imported wholesale) to keep the build
@@ -72,10 +73,15 @@ mts:BodyRegion a owl:Class ;
     rdfs:label "Body region" ;
     rdfs:comment "One of the 17 Motus functional body regions (GLTF mesh names). Comprises muscles; loaded by activities (CQ2, CQ6–CQ11)." .
 
-mts:Muscle a owl:Class ;
+mts:AnatomicalStructure a owl:Class ;
     rdfs:subClassOf skos:Concept ;
+    rdfs:label "Anatomical structure" ;
+    rdfs:comment "An anatomical structure (muscle, tendon, ligament, fascia, cartilage) that a body region comprises (CQ7). Superclass of Muscle; introduced in v0.2.0 to cover joint/connective-tissue regions." .
+
+mts:Muscle a owl:Class ;
+    rdfs:subClassOf mts:AnatomicalStructure ;
     rdfs:label "Muscle" ;
-    rdfs:comment "An anatomical muscle a body region comprises (CQ7). Aligned to Uberon where verified via skos:exactMatch." .
+    rdfs:comment "A skeletal muscle. Subclass of AnatomicalStructure (CQ7). Aligned to Uberon where verified via skos:exactMatch." .
 
 mts:Topic a owl:Class ;
     rdfs:subClassOf skos:Concept ;
@@ -169,9 +175,9 @@ mts:taggedWithPractice a owl:ObjectProperty ;
     rdfs:comment "Relates a paper to a movement practice (CQ5)." .
 
 mts:comprisesMuscle a owl:ObjectProperty ;
-    rdfs:domain mts:BodyRegion ; rdfs:range mts:Muscle ;
-    rdfs:label "comprises muscle" ;
-    rdfs:comment "A body region comprises (nests) a muscle (CQ7)." .
+    rdfs:domain mts:BodyRegion ; rdfs:range mts:AnatomicalStructure ;
+    rdfs:label "comprises anatomical structure" ;
+    rdfs:comment "A body region comprises (nests) an anatomical structure — muscle, tendon, ligament, fascia, or cartilage (CQ7). Range broadened to AnatomicalStructure in v0.2.0 to cover joint regions." .
 
 mts:primarilyLoads a owl:ObjectProperty ;
     rdfs:domain mts:Activity ; rdfs:range mts:BodyRegion ;
@@ -350,6 +356,19 @@ mts:Deltoids          a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "deltoi
 mts:Trapezius         a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "trapezius" .
 mts:ForearmFlexors    a owl:NamedIndividual, mts:Muscle ; skos:prefLabel "forearm flexors" .
 
+# --- Connective-tissue / joint structures (AnatomicalStructure, not Muscle) ---
+# Uberon-verified: achilles tendon = UBERON_0003701
+# Iliotibial tract, plantar fascia, MCL, LCL, patellofemoral cartilage: local IRIs
+# (Uberon search returned no clean hit; alignments to complete in a future refinement cycle)
+mts:AchillesTendon         a owl:NamedIndividual, mts:AnatomicalStructure ; skos:prefLabel "achilles tendon" ;   skos:exactMatch obo:UBERON_0003701 .
+mts:IliotibialBand         a owl:NamedIndividual, mts:AnatomicalStructure ; skos:prefLabel "iliotibial band" .
+mts:PlantarFascia          a owl:NamedIndividual, mts:AnatomicalStructure ; skos:prefLabel "plantar fascia" .
+mts:Metatarsals            a owl:NamedIndividual, mts:AnatomicalStructure ; skos:prefLabel "metatarsals" .
+mts:PatellofemoralCartilage a owl:NamedIndividual, mts:AnatomicalStructure ; skos:prefLabel "patellofemoral cartilage" .
+mts:MCL                    a owl:NamedIndividual, mts:AnatomicalStructure ; skos:prefLabel "MCL (medial collateral ligament)" .
+mts:LCL                    a owl:NamedIndividual, mts:AnatomicalStructure ; skos:prefLabel "LCL (lateral collateral ligament)" .
+mts:AnkleLigaments         a owl:NamedIndividual, mts:AnatomicalStructure ; skos:prefLabel "ankle ligaments (ATFL / CFL)" .
+
 # --- BodyRegion -> Muscle (comprisesMuscle) ---
 mts:Calves     mts:comprisesMuscle mts:Gastrocnemius, mts:Soleus .
 mts:Quads      mts:comprisesMuscle mts:Quadriceps, mts:RectusFemoris .
@@ -363,6 +382,12 @@ mts:Shoulders  mts:comprisesMuscle mts:RotatorCuff, mts:Deltoids .
 mts:Neck       mts:comprisesMuscle mts:Trapezius .
 mts:GripForearms mts:comprisesMuscle mts:ForearmFlexors .
 mts:Lats       mts:comprisesMuscle mts:LatissimusDorsi .
+# Joint/connective-tissue regions (v0.2.0) — gap filled
+mts:Knees      mts:comprisesMuscle mts:PatellofemoralCartilage, mts:MCL, mts:LCL .
+mts:Ankles     mts:comprisesMuscle mts:AnkleLigaments .
+mts:Achilles   mts:comprisesMuscle mts:AchillesTendon .
+mts:ITBand     mts:comprisesMuscle mts:IliotibialBand, mts:TensorFasciaeLatae .
+mts:Foot       mts:comprisesMuscle mts:PlantarFascia, mts:Metatarsals .
 
 # --- Topic categories + topics (skos:broader -> category) ---
 mts:Physiology  a owl:NamedIndividual, mts:TopicCategory ; skos:prefLabel "PHYSIOLOGY" ;  skos:inScheme mts:TopicScheme .

@@ -41,8 +41,9 @@ SELECT ?paper WHERE {
 }
 
 ### CQ7 — Which muscles does a given body region comprise?
+# v0.2.0: range broadened to AnatomicalStructure; variable renamed ?structure
 PREFIX mts: <https://example.org/motus/onto#>
-SELECT ?muscle WHERE { mts:Calves mts:comprisesMuscle ?muscle . }
+SELECT ?structure WHERE { mts:Calves mts:comprisesMuscle ?structure . }
 
 ### CQ8 — Which body regions does a given activity primarily load?
 PREFIX mts: <https://example.org/motus/onto#>
