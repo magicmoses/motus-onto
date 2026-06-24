@@ -12,3 +12,4 @@
 {"ts": "2026-06-24T15:49:36", "type": "gate", "gate": "H4", "outcome": "approved", "note": "CQ coverage 22/22 100%; SHACL conforms; owlrl consistent; OntoClean no violations; known gaps: 13 Uberon alignments + joint regions comprisesMuscle"}
 {"ts": "2026-06-24T16:00:11", "type": "refinement", "phase": "refine-1", "note": "v0.2.0: AnatomicalStructure added as superclass of Muscle; comprisesMuscle range broadened; 5 joint regions populated; 22/22 CQs still passing; SHACL conforms; owlrl consistent"}
 {"ts": "2026-06-24T16:00:11", "type": "validation", "phase": "refine-1", "note": "v0.2.0 post-refine: owlrl consistent owl:Nothing=0; SHACL conforms=True"}
+{"ts": "2026-06-24T18:22:43", "type": "migration", "phase": "migrate-neo4j", "note": "163 nodes, 195 relationships pushed to Neo4j Aura (85b45a37.databases.neo4j.io); all 20 node labels present; joint-region structures verified"}
